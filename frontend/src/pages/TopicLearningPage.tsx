@@ -352,8 +352,8 @@ export function TopicLearningPage() {
                   type="button"
                   onClick={() => handleToggleSubtopic(st)}
                   className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs cursor-pointer transition-colors ${checked
-                      ? 'border-[#56B98A]/40 bg-[#56B98A]/10 text-[#56B98A]'
-                      : 'border-white/10 bg-[#0B0C0F]/70 text-[#F5F2EA] hover:border-[#C9A45C]/40'
+                    ? 'border-[#56B98A]/40 bg-[#56B98A]/10 text-[#56B98A]'
+                    : 'border-white/10 bg-[#0B0C0F]/70 text-[#F5F2EA] hover:border-[#C9A45C]/40'
                     }`}
                 >
                   <CheckCircle2
