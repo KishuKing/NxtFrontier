@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0B0C0F;
+  --color-bg-secondary: #121419;
+  --color-bg-card: #171A20;
+  --color-bg-elevated: #1E222A;
+  --color-gold: #C9A45C;
+  --color-gold-light: #E5C985;
+  --color-text-primary: #F5F2EA;
+  --color-text-secondary: #A5A6AD;
+  --color-success: #56B98A;
+  --color-warning: #E5AD55;
+  --color-error: #E46D6D;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0B0C0F;
+    color: #F5F2EA;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #0B0C0F;
+    color: #F5F2EA;
+    overflow-x: hidden;
+  }
+
+  /* Custom dark-gold scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0B0C0F;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(201, 164, 92, 0.25);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(201, 164, 92, 0.5);
+  }
+}
+
+/* Subtle glassmorphism and premium surfaces */
+.glass-panel {
+  background: rgba(18, 20, 25, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.glass-card {
+  background: linear-gradient(180deg, rgba(23, 26, 32, 0.92) 0%, rgba(18, 20, 25, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+.gold-border-glow {
+  border-color: rgba(201, 164, 92, 0.35);
+  box-shadow: 0 0 24px -6px rgba(201, 164, 92, 0.18);
+}
+
+.ambient-spotlight {
+  background:
+    radial-gradient(600px circle at 15% 10%, rgba(201, 164, 92, 0.07), transparent 60%),
+    radial-gradient(500px circle at 85% 20%, rgba(229, 201, 133, 0.04), transparent 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
