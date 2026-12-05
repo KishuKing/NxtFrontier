@@ -17,6 +17,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { KillAiButton } from '../components/ui/KillAiButton';
+import { MarkdownText } from '../components/ui/MarkdownText';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
@@ -350,11 +351,10 @@ export function TopicLearningPage() {
                   key={st}
                   type="button"
                   onClick={() => handleToggleSubtopic(st)}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs cursor-pointer transition-colors ${
-                    checked
+                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-xs cursor-pointer transition-colors ${checked
                       ? 'border-[#56B98A]/40 bg-[#56B98A]/10 text-[#56B98A]'
                       : 'border-white/10 bg-[#0B0C0F]/70 text-[#F5F2EA] hover:border-[#C9A45C]/40'
-                  }`}
+                    }`}
                 >
                   <CheckCircle2
                     className={`h-4 w-4 shrink-0 ${checked ? 'text-[#56B98A]' : 'text-[#A5A6AD]/40'}`}
@@ -372,18 +372,20 @@ export function TopicLearningPage() {
           <h2 className="font-display text-2xl font-semibold text-[#E5C985]">
             Simple Explanation
           </h2>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#F5F2EA]/90">
-            {content.simple_explanation}
-          </p>
+          <MarkdownText
+            content={content.simple_explanation}
+            className="mt-3 text-sm leading-7 text-[#F5F2EA]/90"
+          />
         </Card>
       )}
 
       {content.formal_definition && (
         <Card className="border-l-2 border-l-[#C9A45C]">
           <h2 className="font-display text-2xl font-semibold text-[#E5C985]">Formal Definition</h2>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#F5F2EA]">
-            {content.formal_definition}
-          </p>
+          <MarkdownText
+            content={content.formal_definition}
+            className="mt-2.5 text-sm leading-relaxed text-[#F5F2EA]"
+          />
         </Card>
       )}
 
@@ -407,106 +409,107 @@ export function TopicLearningPage() {
 
       {(content.working_mechanism ||
         (content.step_by_step_explanation && content.step_by_step_explanation.length > 0)) && (
-        <Card>
-          {content.working_mechanism && (
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-[#E5C985]">
-                Working &amp; Mechanism
-              </h2>
-              <p className="mt-2.5 whitespace-pre-wrap text-sm leading-7 text-[#F5F2EA]/90">
-                {content.working_mechanism}
-              </p>
-            </div>
-          )}
+          <Card>
+            {content.working_mechanism && (
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#E5C985]">
+                  Working &amp; Mechanism
+                </h2>
+                <MarkdownText
+                  content={content.working_mechanism}
+                  className="mt-2.5 text-sm leading-7 text-[#F5F2EA]/90"
+                />
+              </div>
+            )}
 
-          {content.step_by_step_explanation && content.step_by_step_explanation.length > 0 && (
-            <div className={content.working_mechanism ? 'mt-6 pt-5 border-t border-white/[0.06]' : ''}>
-              <h3 className="font-display text-xl font-semibold text-[#E5C985]">
-                Step-by-Step Explanation
-              </h3>
-              <ol className="mt-3 space-y-2.5">
-                {content.step_by_step_explanation.map((step, i) => (
-                  <li
-                    key={i}
-                    className="flex gap-3 rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#F5F2EA]"
-                  >
-                    <span className="font-mono font-semibold text-[#C9A45C]">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="leading-relaxed">{step}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-        </Card>
-      )}
+            {content.step_by_step_explanation && content.step_by_step_explanation.length > 0 && (
+              <div className={content.working_mechanism ? 'mt-6 pt-5 border-t border-white/[0.06]' : ''}>
+                <h3 className="font-display text-xl font-semibold text-[#E5C985]">
+                  Step-by-Step Explanation
+                </h3>
+                <ol className="mt-3 space-y-2.5">
+                  {content.step_by_step_explanation.map((step, i) => (
+                    <li
+                      key={i}
+                      className="flex gap-3 rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#F5F2EA]"
+                    >
+                      <span className="font-mono font-semibold text-[#C9A45C]">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="leading-relaxed">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </Card>
+        )}
 
       {((content.examples && content.examples.length > 0) ||
         (content.real_world_applications && content.real_world_applications.length > 0)) && (
-        <div className="grid gap-5 md:grid-cols-2">
-          {content.examples && content.examples.length > 0 && (
-            <Card>
-              <h2 className="font-display text-2xl font-semibold text-[#E5C985]">Examples</h2>
-              <ul className="mt-3 space-y-2">
-                {content.examples.map((ex, i) => (
-                  <li
-                    key={i}
-                    className="rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#A5A6AD]"
-                  >
-                    {ex}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
+          <div className="grid gap-5 md:grid-cols-2">
+            {content.examples && content.examples.length > 0 && (
+              <Card>
+                <h2 className="font-display text-2xl font-semibold text-[#E5C985]">Examples</h2>
+                <ul className="mt-3 space-y-2">
+                  {content.examples.map((ex, i) => (
+                    <li
+                      key={i}
+                      className="rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#A5A6AD]"
+                    >
+                      {ex}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
 
-          {content.real_world_applications && content.real_world_applications.length > 0 && (
-            <Card>
-              <h2 className="font-display text-2xl font-semibold text-[#E5C985]">
-                Real-World Applications
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {content.real_world_applications.map((app, i) => (
-                  <li
-                    key={i}
-                    className="rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#A5A6AD]"
-                  >
-                    {app}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </div>
-      )}
+            {content.real_world_applications && content.real_world_applications.length > 0 && (
+              <Card>
+                <h2 className="font-display text-2xl font-semibold text-[#E5C985]">
+                  Real-World Applications
+                </h2>
+                <ul className="mt-3 space-y-2">
+                  {content.real_world_applications.map((app, i) => (
+                    <li
+                      key={i}
+                      className="rounded-xl border border-white/[0.07] bg-[#0B0C0F]/70 p-3 text-xs text-[#A5A6AD]"
+                    >
+                      {app}
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+          </div>
+        )}
 
       {((content.advantages && content.advantages.length > 0) ||
         (content.limitations && content.limitations.length > 0)) && (
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card>
-            <h2 className="font-display text-2xl font-semibold text-[#56B98A]">Advantages</h2>
-            <ul className="mt-3 space-y-2">
-              {(content.advantages ?? []).map((adv, i) => (
-                <li key={i} className="text-xs text-[#F5F2EA]/90">
-                  • {adv}
-                </li>
-              ))}
-            </ul>
-          </Card>
+          <div className="grid gap-5 md:grid-cols-2">
+            <Card>
+              <h2 className="font-display text-2xl font-semibold text-[#56B98A]">Advantages</h2>
+              <ul className="mt-3 space-y-2">
+                {(content.advantages ?? []).map((adv, i) => (
+                  <li key={i} className="text-xs text-[#F5F2EA]/90">
+                    • {adv}
+                  </li>
+                ))}
+              </ul>
+            </Card>
 
-          <Card>
-            <h2 className="font-display text-2xl font-semibold text-[#E5AD55]">Limitations</h2>
-            <ul className="mt-3 space-y-2">
-              {(content.limitations ?? []).map((lim, i) => (
-                <li key={i} className="text-xs text-[#F5F2EA]/90">
-                  • {lim}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-      )}
+            <Card>
+              <h2 className="font-display text-2xl font-semibold text-[#E5AD55]">Limitations</h2>
+              <ul className="mt-3 space-y-2">
+                {(content.limitations ?? []).map((lim, i) => (
+                  <li key={i} className="text-xs text-[#F5F2EA]/90">
+                    • {lim}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          </div>
+        )}
 
       {keyPoints.length > 0 && (
         <Card goldGlow>

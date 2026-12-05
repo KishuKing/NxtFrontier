@@ -136,3 +136,21 @@ class LearningHierarchyAI(BaseModel):
     """Complete hierarchical Learning Space: Subject -> Module -> Topic."""
 
     subjects: List[SubjectAI] = Field(default_factory=list)
+
+
+class TopicEdgeAI(BaseModel):
+    """Directed relationship between two canonical topics."""
+
+    source_topic_id: str = Field(..., description="Exact UUID of the source/prerequisite topic")
+    target_topic_id: str = Field(..., description="Exact UUID of the target/dependent topic")
+    relation_type: str = Field(
+        default="relates_to",
+        description="One of: prerequisite_of, relates_to, applied_in",
+    )
+    reason: str = Field(default="", description="Short 1-sentence explanation of how these topics connect")
+
+
+class KnowledgeGraphAI(BaseModel):
+    """Connected knowledge network edges across topics."""
+
+    edges: List[TopicEdgeAI] = Field(default_factory=list)

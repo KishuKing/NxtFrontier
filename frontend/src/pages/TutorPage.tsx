@@ -23,6 +23,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { KillAiButton } from '../components/ui/KillAiButton';
+import { MarkdownText } from '../components/ui/MarkdownText';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
@@ -420,33 +421,33 @@ export function TutorPage() {
           res.history && res.history.length > 0
             ? res.history
             : [
-                ...(sessionData.history ?? []),
-                {
-                  type: 'student_answer',
-                  concept: res.evaluated_concept ?? sessionData.current_concept,
-                  question: sessionData.question,
-                  student_answer: trimmed,
-                  evaluation: {
-                    is_correct: Boolean(res.is_correct),
-                    understanding_score: Number(res.understanding_score ?? 0),
-                    misconception: String(res.misconception ?? ''),
-                    feedback: String(res.evaluation_feedback ?? ''),
-                  },
-                  mastery_score: res.mastery_score,
-                  concept_status: res.concept_status,
+              ...(sessionData.history ?? []),
+              {
+                type: 'student_answer',
+                concept: res.evaluated_concept ?? sessionData.current_concept,
+                question: sessionData.question,
+                student_answer: trimmed,
+                evaluation: {
+                  is_correct: Boolean(res.is_correct),
+                  understanding_score: Number(res.understanding_score ?? 0),
+                  misconception: String(res.misconception ?? ''),
+                  feedback: String(res.evaluation_feedback ?? ''),
                 },
-                res.status === 'completed'
-                  ? {
-                      type: 'session_completed',
-                      tutor_message: res.tutor_message,
-                    }
-                  : {
-                      type: 'tutor_turn',
-                      concept: res.current_concept,
-                      tutor_message: res.tutor_message,
-                      question: res.next_question ?? res.question ?? '',
-                    },
-              ];
+                mastery_score: res.mastery_score,
+                concept_status: res.concept_status,
+              },
+              res.status === 'completed'
+                ? {
+                  type: 'session_completed',
+                  tutor_message: res.tutor_message,
+                }
+                : {
+                  type: 'tutor_turn',
+                  concept: res.current_concept,
+                  tutor_message: res.tutor_message,
+                  question: res.next_question ?? res.question ?? '',
+                },
+            ];
 
         setSessionData((prev) => {
           const base = prev ?? sessionData;
@@ -710,10 +711,10 @@ export function TutorPage() {
                     <div
                       key={cp.concept}
                       className={`rounded-xl border px-3 py-1.5 text-[11px] ${cp.status === 'mastered'
-                          ? 'border-[#56B98A]/40 bg-[#56B98A]/10 text-[#56B98A]'
-                          : isCurrent
-                            ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
-                            : 'border-white/10 bg-[#0B0C0F]/70 text-[#A5A6AD]'
+                        ? 'border-[#56B98A]/40 bg-[#56B98A]/10 text-[#56B98A]'
+                        : isCurrent
+                          ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
+                          : 'border-white/10 bg-[#0B0C0F]/70 text-[#A5A6AD]'
                         }`}
                     >
                       <span className="font-semibold">{cp.concept}</span>
@@ -852,14 +853,14 @@ export function TutorPage() {
                               </span>
                               <Badge tone="success">Grounded in Topic &amp; Bulk Notes</Badge>
                             </div>
-                            <p className="whitespace-pre-wrap">{entry.tutor_message}</p>
+                            <MarkdownText content={entry.tutor_message} />
                           </div>
                           {entry.question && (
                             <div className="rounded-2xl border border-[#C9A45C]/40 bg-[#C9A45C]/10 p-4 text-xs">
                               <p className="font-semibold text-[#E5C985] mb-1">
                                 Verification Question ({entry.concept})
                               </p>
-                              <p className="text-[#F5F2EA] leading-relaxed">{entry.question}</p>
+                              <MarkdownText content={entry.question} className="text-[#F5F2EA]" />
                             </div>
                           )}
                         </div>
@@ -898,11 +899,12 @@ export function TutorPage() {
                                 </Badge>
                               </div>
                               {ev.misconception && (
-                                <p className="text-[#E5AD55]">
-                                  Misconception detected: {ev.misconception}
-                                </p>
+                                <div className="text-[#E5AD55]">
+                                  <span className="font-semibold">Misconception detected: </span>
+                                  <MarkdownText content={ev.misconception} className="inline" />
+                                </div>
                               )}
-                              {ev.feedback && <p className="text-[#A5A6AD]">{ev.feedback}</p>}
+                              {ev.feedback && <MarkdownText content={ev.feedback} className="text-[#A5A6AD]" />}
                             </div>
                           )}
                         </div>
@@ -919,7 +921,7 @@ export function TutorPage() {
                             <Award className="h-4 w-4" />
                             Session Completed
                           </div>
-                          <p className="mt-1">{entry.tutor_message}</p>
+                          <MarkdownText content={entry.tutor_message} className="mt-1" />
                         </div>
                       );
                     }
@@ -932,8 +934,8 @@ export function TutorPage() {
                     <div
                       key={`clarify-${idx}`}
                       className={`rounded-2xl p-3.5 text-xs leading-relaxed ${m.type === 'clarify_user'
-                          ? 'ml-8 bg-[#C9A45C]/15 border border-[#C9A45C]/30 text-[#F5F2EA]'
-                          : 'mr-8 bg-[#0B0C0F]/80 border border-white/10 text-[#F5F2EA]/90'
+                        ? 'ml-8 bg-[#C9A45C]/15 border border-[#C9A45C]/30 text-[#F5F2EA]'
+                        : 'mr-8 bg-[#0B0C0F]/80 border border-white/10 text-[#F5F2EA]/90'
                         }`}
                     >
                       <div className="mb-1 flex items-center justify-between">
@@ -946,7 +948,7 @@ export function TutorPage() {
                           </Badge>
                         )}
                       </div>
-                      <p className="whitespace-pre-wrap">{m.content}</p>
+                      <MarkdownText content={m.content} />
                     </div>
                   ))}
 
@@ -1034,8 +1036,8 @@ export function TutorPage() {
                       type="button"
                       onClick={() => setInputMode('answer')}
                       className={`rounded-lg px-2.5 py-1 font-medium cursor-pointer transition-colors ${inputMode === 'answer'
-                          ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
-                          : 'text-[#A5A6AD] hover:text-[#F5F2EA]'
+                        ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
+                        : 'text-[#A5A6AD] hover:text-[#F5F2EA]'
                         }`}
                     >
                       Answer Verification Question
@@ -1044,8 +1046,8 @@ export function TutorPage() {
                       type="button"
                       onClick={() => setInputMode('clarify')}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium cursor-pointer transition-colors ${inputMode === 'clarify'
-                          ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
-                          : 'text-[#A5A6AD] hover:text-[#F5F2EA]'
+                        ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
+                        : 'text-[#A5A6AD] hover:text-[#F5F2EA]'
                         }`}
                     >
                       <HelpCircle className="h-3 w-3" />
@@ -1188,8 +1190,8 @@ export function TutorPage() {
                       type="button"
                       onClick={() => setActiveVideoId(v.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border p-2 text-left cursor-pointer transition-colors ${activeVideoId === v.id
-                          ? 'border-[#C9A45C] bg-[#C9A45C]/10'
-                          : 'border-white/10 bg-[#0B0C0F]/60 hover:border-white/25'
+                        ? 'border-[#C9A45C] bg-[#C9A45C]/10'
+                        : 'border-white/10 bg-[#0B0C0F]/60 hover:border-white/25'
                         }`}
                     >
                       {v.thumbnail && (

@@ -20,11 +20,12 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { KillAiButton } from '../components/ui/KillAiButton';
+import { MarkdownText } from '../components/ui/MarkdownText';
 import { Modal } from '../components/ui/Modal';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
-import { api } from '../lib/api';
+import { ApiError, api } from '../lib/api';
 import { staggerContainer, staggerItem } from '../lib/motion';
 
 const ALLOWED_EXTS = ['.pdf', '.ppt', '.pptx', '.docx', '.txt', '.png', '.jpg', '.jpeg'];
@@ -111,8 +112,13 @@ export function LibraryPage() {
     try {
       const res = await api.listDocuments(user.id);
       setDocuments((res.documents ?? []) as unknown as BackendDocument[]);
+      setUploadError(null);
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Failed to load documents.');
+      // Avoid showing a blocking red upload error on initial page load if the backend is still starting up
+      const isOffline = err instanceof ApiError && err.status === 0;
+      if (!isOffline) {
+        setUploadError(err instanceof Error ? err.message : 'Failed to load documents.');
+      }
     } finally {
       setLoading(false);
     }
@@ -263,11 +269,11 @@ export function LibraryPage() {
       setActiveJob((prev) =>
         prev
           ? {
-              ...prev,
-              status: 'failed',
-              stage: 'cancelled',
-              error_message: 'AI analysis stopped manually by student.',
-            }
+            ...prev,
+            status: 'failed',
+            stage: 'cancelled',
+            error_message: 'AI analysis stopped manually by student.',
+          }
           : null,
       );
     }
@@ -355,9 +361,8 @@ export function LibraryPage() {
       {/* Upload Dropzone */}
       <motion.div variants={staggerItem}>
         <Card
-          className={`transition-all ${
-            dragActive ? 'border-[#C9A45C] bg-[#C9A45C]/5' : ''
-          }`}
+          className={`transition-all ${dragActive ? 'border-[#C9A45C] bg-[#C9A45C]/5' : ''
+            }`}
         >
           <div
             onDragOver={(e) => {
@@ -512,11 +517,10 @@ export function LibraryPage() {
               key={t}
               type="button"
               onClick={() => setTypeFilter(t)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium uppercase cursor-pointer transition-colors ${
-                typeFilter === t
-                  ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
-                  : 'bg-[#171A20] text-[#A5A6AD] border border-white/5 hover:text-[#F5F2EA]'
-              }`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium uppercase cursor-pointer transition-colors ${typeFilter === t
+                ? 'bg-[#C9A45C]/20 text-[#E5C985] border border-[#C9A45C]/40'
+                : 'bg-[#171A20] text-[#A5A6AD] border border-white/5 hover:text-[#F5F2EA]'
+                }`}
             >
               {t}
             </button>
@@ -659,9 +663,10 @@ export function LibraryPage() {
                       {ch.source_slide && <span>• Slide {ch.source_slide}</span>}
                       {ch.metadata?.section_label && <span>• {ch.metadata.section_label}</span>}
                     </div>
-                    <p className="whitespace-pre-wrap text-[#F5F2EA]/90 leading-relaxed">
-                      {ch.content}
-                    </p>
+                    <MarkdownText
+                      content={ch.content}
+                      className="text-[#F5F2EA]/90 leading-relaxed"
+                    />
                   </div>
                 ))
               )}

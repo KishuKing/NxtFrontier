@@ -15,6 +15,7 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { KillAiButton } from '../components/ui/KillAiButton';
+import { MarkdownText } from '../components/ui/MarkdownText';
 import { Modal } from '../components/ui/Modal';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { useAuth } from '../contexts/AuthContext';
@@ -331,22 +332,20 @@ export function AssessmentsPage() {
               <button
                 type="button"
                 onClick={() => setMode('topic')}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer border transition-colors ${
-                  mode === 'topic'
-                    ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
-                    : 'border-white/10 bg-[#0B0C0F] text-[#A5A6AD]'
-                }`}
+                className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer border transition-colors ${mode === 'topic'
+                  ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
+                  : 'border-white/10 bg-[#0B0C0F] text-[#A5A6AD]'
+                  }`}
               >
                 Topic-Wise Test
               </button>
               <button
                 type="button"
                 onClick={() => setMode('module')}
-                className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer border transition-colors ${
-                  mode === 'module'
-                    ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
-                    : 'border-white/10 bg-[#0B0C0F] text-[#A5A6AD]'
-                }`}
+                className={`rounded-xl px-4 py-2 text-xs font-semibold cursor-pointer border transition-colors ${mode === 'module'
+                  ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
+                  : 'border-white/10 bg-[#0B0C0F] text-[#A5A6AD]'
+                  }`}
               >
                 Full Module Exam
               </button>
@@ -499,11 +498,10 @@ export function AssessmentsPage() {
                   key={opt}
                   type="button"
                   onClick={() => setAnswers((prev) => ({ ...prev, [currentQuestion.id]: opt }))}
-                  className={`w-full rounded-xl border p-3.5 text-left text-sm cursor-pointer transition-colors ${
-                    selected
-                      ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
-                      : 'border-white/10 bg-[#0B0C0F] text-[#F5F2EA] hover:border-white/25'
-                  }`}
+                  className={`w-full rounded-xl border p-3.5 text-left text-sm cursor-pointer transition-colors ${selected
+                    ? 'border-[#C9A45C] bg-[#C9A45C]/15 text-[#E5C985]'
+                    : 'border-white/10 bg-[#0B0C0F] text-[#F5F2EA] hover:border-white/25'
+                    }`}
                 >
                   {opt}
                 </button>
@@ -651,7 +649,7 @@ export function AssessmentsPage() {
                   Your answer: <span className="text-[#F5F2EA]">{q.user_answer}</span> • Correct:{' '}
                   <span className="text-[#56B98A]">{q.correct_answer}</span>
                 </p>
-                {q.explanation && <p className="text-[#A5A6AD]/90">{q.explanation}</p>}
+                {q.explanation && <MarkdownText content={q.explanation} className="text-[#A5A6AD]/90" />}
               </div>
             ))}
           </Card>
