@@ -336,4 +336,159 @@ export const api = {
     request<Record<string, unknown>>(
       `/api/tutor/report/${encodeURIComponent(sessionId)}?user_id=${encodeURIComponent(userId)}`,
     ),
+
+  getKnowledgeNetwork: (userId?: string) =>
+    request<KnowledgeNetworkResponse>(
+      `/api/knowledge-network${userId ? `?user_id=${encodeURIComponent(userId)}` : ''}`,
+    ),
+
+  getDiagramTopics: (userId?: string) =>
+    request<{ subjects: DiagramSubjectHierarchy[] }>(
+      `/api/diagrams/topics${userId ? `?user_id=${encodeURIComponent(userId)}` : ''}`,
+    ),
+
+  getModuleDiagrams: (moduleId: string, userId?: string) =>
+    request<{ module_id: string; diagrams: TopicDiagram[] }>(
+      `/api/modules/${encodeURIComponent(moduleId)}/diagrams${userId ? `?user_id=${encodeURIComponent(userId)}` : ''}`,
+    ),
+
+  startDiagramPractice: (payload: {
+    user_id?: string;
+    topic_id: string;
+    reference_diagram_id: string;
+    reference_diagram?: TopicDiagram;
+  }) =>
+    request<{ attempt_id: string; topic_id: string; reference_diagram_id: string }>(
+      '/api/diagrams/practice/start',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+    ),
+
+  evaluateDiagram: (payload: {
+    user_id?: string;
+    attempt_id?: string;
+    topic_id: string;
+    reference_diagram: TopicDiagram;
+    image_base64: string;
+    strokes: unknown[];
+  }) =>
+    request<DiagramEvaluationResult>('/api/diagrams/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
 };
+
+export interface DiagramSubjectHierarchy {
+  id: string;
+  title: string;
+  modules: {
+    id: string;
+    title: string;
+    topics: { id: string; title: string; difficulty: string }[];
+  }[];
+}
+
+export interface TopicDiagram {
+  id: string;
+  topic_id: string;
+  topic_title: string;
+  title: string;
+  category: string;
+  components: string[];
+  labels: string[];
+  description: string;
+  image_url: string;
+  external_source_url: string;
+  source_title: string;
+  author: string;
+  license: string;
+  license_url: string;
+  license_unclear: boolean;
+  verified: boolean;
+}
+
+export interface DiagramEvaluationResult {
+  attempt_id: string;
+  topic_id: string;
+  topic: string;
+  storage_path: string;
+  score: number;
+  xp_earned: number;
+  criteria: {
+    components: number;
+    connections: number;
+    labels: number;
+    arrow_directions: number;
+    structure: number;
+  };
+  summary: string;
+  correct_components: string[];
+  missing_components: string[];
+  structural_issues: string[];
+  suggestions: string[];
+}
+
+export interface KnowledgeNode {
+  id: string;
+  title: string;
+  description: string;
+  subject_id: string | null;
+  subject_title: string;
+  module_id: string | null;
+  module_title: string;
+  difficulty: string;
+  sort_order: number;
+  mastery_score: number;
+  status: 'mastered' | 'learning' | 'weak' | 'locked' | 'available';
+  source_documents: { id: string; name: string; page?: number | null; slide?: number | null }[];
+}
+
+export interface KnowledgeEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: 'prerequisite' | 'related';
+  reason: string;
+}
+
+export interface KnowledgeRecommendation {
+  topic_id: string;
+  title: string;
+  subject_title: string;
+  module_title: string;
+  difficulty: string;
+  mastery_score: number;
+  ready: boolean;
+  unlocks_count: number;
+  reason: string;
+  why?: string;
+  how_it_connects?: string;
+}
+
+export interface KnowledgeGap {
+  topic_id: string;
+  title: string;
+  subject_title: string;
+  gap_type: 'weak_concept' | 'missing_prerequisite';
+  mastery_score: number;
+  message: string;
+}
+
+export interface KnowledgeNetworkResponse {
+  nodes: KnowledgeNode[];
+  edges: KnowledgeEdge[];
+  recommendations: KnowledgeRecommendation[];
+  knowledge_gaps?: KnowledgeGap[];
+  subjects: { id: string; title: string }[];
+  stats: {
+    total_topics: number;
+    total_connections: number;
+    mastered_count: number;
+    documents_connected: number;
+    gaps_count?: number;
+  };
+}

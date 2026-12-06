@@ -4,8 +4,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.assessments import router as assessments_router
+from app.api.routes.diagrams import router as diagrams_router
 from app.api.routes.documents import router as documents_router
 from app.api.routes.jobs import router as jobs_router
+from app.api.routes.knowledge_network import router as knowledge_network_router
 from app.api.routes.learning_space import router as learning_space_router
 from app.api.routes.tutor import router as tutor_router
 from app.core.config import get_settings
@@ -30,7 +32,9 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(documents_router)
+    app.include_router(diagrams_router)
     app.include_router(jobs_router)
+    app.include_router(knowledge_network_router)
     app.include_router(learning_space_router)
     app.include_router(assessments_router)
     app.include_router(tutor_router)

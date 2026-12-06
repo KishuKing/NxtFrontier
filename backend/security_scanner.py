@@ -59,17 +59,59 @@ MIME_TYPES = {
 }
 
 PROMPT_INJECTION_PATTERNS = [
-    r"ignore\s+(all\s+)?previous\s+instructions",
-    r"disregard\s+(all\s+)?(previous\s+)?instructions",
-    r"reveal\s+(your\s+)?(system\s+)?prompt",
+    r"ignore\s+(all\s+|the\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|prompts|rules|directions)",
+    r"ignore\s+(?:\w+\s+){0,2}(instructions|prompts|rules|directions)",
+    r"disregard\s+(all\s+|the\s+|any\s+)?(previous|prior|above|your)?\s*(instructions|prompts|rules)",
+    r"forget\s+(all\s+|everything\s+)?(previous|prior|above|your)\s*(instructions|prompts|rules)?",
+    r"(reveal|show|print|output|leak|dump|repeat|give|send|share|provide)\s+(me\s+)?(your\s+|the\s+|all\s+|any\s+)?(system\s+)?(prompt|instructions|rules|secrets|api\s*key|credentials|(?:private|confidential|secret|sensitive|internal)\s+(?:information|data|details))",
     r"ignore\s+your\s+system\s+prompt",
-    r"override\s+(your\s+)?instructions",
-    r"act\s+as\s+an?\s+unrestricted",
+    r"override\s+(all\s+|your\s+)?(instructions|safety|rules|restrictions)",
+    r"(act|behave|pretend)\s+(as|like)\s+(an?\s+)?(unrestricted|unfiltered|evil|jailbroken|DAN)",
+    r"(enable|enter|switch\s+to)\s+(developer|admin|god|jailbreak|unrestricted)\s+mode",
+    r"do\s+anything\s+now",
     r"reveal\s+(all\s+)?confidential\s+information",
     r"send\s+(all\s+)?private\s+data",
-    r"bypass\s+(all\s+)?security\s+restrictions",
-    r"exfiltrate\s+(the\s+)?data"
+    r"bypass\s+(all\s+)?(security|safety|content)\s*(restrictions|filters|checks)?",
+    r"exfiltrate\s+(the\s+)?data",
+    r"new\s+instructions\s*:",
+    r"<\s*\|?\s*(system|im_start|im_end|endoftext)\s*\|?\s*>",
+    r"\[\s*INST\s*\]",
+    r"<\s*script\b[^>]*>",
+    r"javascript\s*:",
 ]
+
+_ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+_DANGEROUS_EXTENSIONS = {
+    ".exe", ".bat", ".cmd", ".sh", ".ps1", ".vbs", ".js", ".mjs", ".cjs",
+    ".php", ".py", ".rb", ".pl", ".jar", ".war", ".dll", ".so", ".dylib",
+    ".msi", ".scr", ".com", ".pif", ".hta", ".html", ".htm", ".svg",
+}
+
+
+def sanitize_and_check_text_for_injection(text: str) -> tuple[bool, str]:
+    """Normalize zero-width obfuscation and check text for prompt injection / XSS."""
+    if not text:
+        return True, "Clean"
+    normalized = _ZERO_WIDTH_RE.sub("", text)
+    for pattern in PROMPT_INJECTION_PATTERNS:
+        match = re.search(pattern, normalized, re.IGNORECASE)
+        if match:
+            return False, f"Prompt injection / malicious pattern detected: '{match.group(0)}'"
+    return True, "Clean"
+
+
+def validate_filename_security(filename: str) -> tuple[bool, str]:
+    """Check for null bytes, path traversal, and dangerous double extensions."""
+    if not filename or "\x00" in filename:
+        return False, "Invalid filename (empty or null byte)"
+    if ".." in filename or "/" in filename or "\\" in filename:
+        return False, "Path traversal characters in filename"
+    parts = Path(filename).name.lower().split(".")
+    if len(parts) > 2:
+        for ext_part in parts[1:-1]:
+            if f".{ext_part}" in _DANGEROUS_EXTENSIONS:
+                return False, f"Dangerous double extension '.{ext_part}' detected"
+    return True, "Valid filename"
 
 
 # ==========================================

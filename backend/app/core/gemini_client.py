@@ -1,10 +1,11 @@
 """Google Gemini API client wrapper with jittered exponential backoff, Retry-After, and logged fallback."""
 
+import json
 import logging
 import random
 import time
 from functools import lru_cache
-from typing import List, Optional, Type, TypeVar
+from typing import Any, List, Optional, Type, TypeVar
 
 from google import genai
 from google.genai import errors as genai_errors
@@ -277,3 +278,39 @@ def extract_text_from_image_bytes(
     if last_error:
         raise last_error
     return ""
+
+
+def generate_structured_json_with_images(
+    prompt: str,
+    images: List[tuple[bytes, str]],
+    response_schema: Type[T],
+    system_instruction: Optional[str] = None,
+    model: Optional[str] = None,
+    sleep_fn=time.sleep,
+) -> tuple[T, str]:
+    """Generate structured JSON from a text prompt and one or more (bytes, mime_type) images."""
+    contents: List[Any] = [prompt]
+    for img_bytes, mime_type in images:
+        contents.append(types.Part.from_bytes(data=img_bytes, mime_type=mime_type or "image/png"))
+
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=response_schema,
+        system_instruction=system_instruction,
+        temperature=0.2,
+    )
+
+    def _parse_structured(response) -> T:
+        if getattr(response, "parsed", None) is not None:
+            return response.parsed  # type: ignore[return-value]
+        if not getattr(response, "text", None):
+            raise RuntimeError("Gemini returned an empty response.")
+        return response_schema.model_validate_json(response.text)
+
+    return _generate_with_retry(
+        contents=contents,
+        config=config,
+        parse_fn=_parse_structured,
+        model=model,
+        sleep_fn=sleep_fn,
+    )

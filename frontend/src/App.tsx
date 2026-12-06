@@ -5,9 +5,9 @@ import { AuthProvider } from './contexts/AuthContext';
 import { AssessmentsPage } from './pages/AssessmentsPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DiagramPracticePage } from './pages/DiagramPracticePage';
-import { FlashcardsPage } from './pages/FlashcardsPage';
 import { LandingPage } from './pages/LandingPage';
 import { LearningSpacePage } from './pages/LearningSpacePage';
+import { KnowledgeNetworkPage } from './pages/KnowledgeNetworkPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -38,13 +38,13 @@ export function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/library" element={<LibraryPage />} />
               <Route path="/learning-space" element={<LearningSpacePage />} />
+              <Route path="/knowledge-network" element={<KnowledgeNetworkPage />} />
               <Route path="/learning-space/subjects/:subjectId" element={<LearningSpacePage />} />
               <Route path="/learning-space/modules/:moduleId" element={<LearningSpacePage />} />
               <Route path="/learning-space/topics/:topicId" element={<TopicLearningPage />} />
               <Route path="/assessments" element={<AssessmentsPage />} />
               <Route path="/tutor" element={<TutorPage />} />
               <Route path="/progress" element={<ProgressPage />} />
-              <Route path="/flashcards" element={<FlashcardsPage />} />
               <Route path="/diagram-practice" element={<DiagramPracticePage />} />
               <Route path="/settings" element={<SettingsPage />} />
             </Route>

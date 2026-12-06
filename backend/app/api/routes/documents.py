@@ -43,6 +43,14 @@ async def upload_documents(
 ) -> Dict[str, Any]:
     """Upload one or more documents to private Supabase Storage, extract text, and chunk."""
     uid = _validate_uuid(user_id, "user_id")
+    for field_label, field_val in [("subject", subject), ("instruction", instruction or "")]:
+        ok_text, reason_text = security_scanner.sanitize_and_check_text_for_injection(field_val)
+        if not ok_text:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Security check failed for {field_label}: {reason_text}",
+            )
+
     if not files:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -57,6 +65,14 @@ async def upload_documents(
     uploaded_records: List[Dict[str, Any]] = []
 
     for safe_name, file_bytes, file_category, mime_type in validated:
+        # Filename security check (null bytes, path traversal, double extensions)
+        ok_name, reason_name = security_scanner.validate_filename_security(safe_name)
+        if not ok_name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Security check failed for '{safe_name}': {reason_name}",
+            )
+
         # Multi-layer security scan before storing or extracting
         ext = Path(safe_name).suffix.lower()
         temp_path: Optional[str] = None
@@ -95,6 +111,12 @@ async def upload_documents(
                 f"[{seg.section_label or ('Slide ' + str(seg.slide_number) if seg.slide_number else 'Page ' + str(seg.page_number or 1))}]\n{seg.text}"
                 for seg in extracted_segments
             )
+            ok_extracted, reason_extracted = security_scanner.sanitize_and_check_text_for_injection(raw_text)
+            if not ok_extracted:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Security check failed for '{safe_name}': {reason_extracted}",
+                )
             extraction_detail_status = extraction.extraction_status
             extraction_status = "failed" if extraction_detail_status == "failed" else "completed"
             doc_status = "failed" if extraction_detail_status == "failed" else "ready"
