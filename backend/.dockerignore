@@ -1,0 +1,10 @@
+.venv
+.venv311
+__pycache__
+*.pyc
+.pytest_cache
+.diagram_cache
+node_modules
+.env
+.git
+tests
