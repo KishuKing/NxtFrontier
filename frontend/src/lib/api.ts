@@ -10,7 +10,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export interface VideoResult {
+  id: string;
+  title: string;
+  channelTitle: string;
+  thumbnail: string;
+}
+
+async function request<T>(path: string, init?: RequestInit, baseUrl = API_BASE_URL): Promise<T> {
   const headers = new Headers(init?.headers);
   if (supabase) {
     const { data } = await supabase.auth.getSession();
@@ -20,7 +27,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const res = await fetch(`${baseUrl}${path}`, { ...init, headers });
   if (!res.ok) {
     let detail = `Request failed (${res.status})`;
     try {
@@ -38,6 +45,14 @@ export const api = {
   baseUrl: API_BASE_URL,
 
   health: () => request<{ status: string; service: string }>('/health'),
+
+  // Served by the site's own Netlify Function, which keeps the YouTube key server-side.
+  searchVideos: (query: string) =>
+    request<{ videos: VideoResult[] }>(
+      `/api/video-search?q=${encodeURIComponent(query)}`,
+      undefined,
+      '',
+    ),
 
   listDocuments: (userId: string) =>
     request<{ documents: Record<string, unknown>[] }>(

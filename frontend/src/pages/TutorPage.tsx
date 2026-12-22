@@ -27,7 +27,7 @@ import { MarkdownText } from '../components/ui/MarkdownText';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../contexts/AuthContext';
-import { api } from '../lib/api';
+import { api, type VideoResult } from '../lib/api';
 import { staggerContainer, staggerItem } from '../lib/motion';
 
 interface TutorTopicSummary {
@@ -132,13 +132,6 @@ interface TutorSessionData {
   message?: string;
 }
 
-interface VideoResult {
-  id: string;
-  title: string;
-  channelTitle: string;
-  thumbnail: string;
-}
-
 export function TutorPage() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -164,7 +157,6 @@ export function TutorPage() {
   const aiAbortRef = useRef<AbortController | null>(null);
 
   // YouTube
-  const youtubeApiKey = import.meta.env.VITE_YOUTUBE_API_KEY as string | undefined;
   const [videos, setVideos] = useState<VideoResult[]>([]);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const [videoNotice, setVideoNotice] = useState<string | null>(null);
@@ -547,39 +539,11 @@ export function TutorPage() {
 
   const handleSearchVideos = async () => {
     setVideoNotice(null);
-    if (!youtubeApiKey) {
-      setVideoNotice(
-        'YouTube API is not configured. Add VITE_YOUTUBE_API_KEY to frontend/.env to load real educational videos.',
-      );
-      return;
-    }
     setLoadingVideos(true);
     try {
-      const q = encodeURIComponent(`${activeTopicTitle} tutorial explained`);
-      const res = await fetch(
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=4&q=${q}&key=${encodeURIComponent(youtubeApiKey)}`,
-      );
-      if (!res.ok) throw new Error(`YouTube API returned ${res.status}`);
-      const json = (await res.json()) as {
-        items?: {
-          id?: { videoId?: string };
-          snippet?: {
-            title?: string;
-            channelTitle?: string;
-            thumbnails?: { medium?: { url?: string } };
-          };
-        }[];
-      };
-      const parsed: VideoResult[] = (json.items ?? [])
-        .filter((it) => it.id?.videoId)
-        .map((it) => ({
-          id: it.id!.videoId!,
-          title: it.snippet?.title ?? 'Video',
-          channelTitle: it.snippet?.channelTitle ?? '',
-          thumbnail: it.snippet?.thumbnails?.medium?.url ?? '',
-        }));
-      setVideos(parsed);
-      if (parsed.length > 0) setActiveVideoId(parsed[0].id);
+      const { videos: found } = await api.searchVideos(`${activeTopicTitle} tutorial explained`);
+      setVideos(found);
+      if (found.length > 0) setActiveVideoId(found[0].id);
     } catch (err) {
       setVideoNotice(err instanceof Error ? err.message : 'Failed to fetch YouTube videos.');
     } finally {
