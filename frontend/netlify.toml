@@ -1,6 +1,14 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   command = "npm run build"
   publish = "dist"
+
+# These values are public by design: Vite inlines them into the browser bundle, and
+# Supabase's publishable key is meant for browsers (Row Level Security must guard the
+# data). Every other secret, including VITE_YOUTUBE_API_KEY, is still scanned.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "VITE_API_BASE_URL,VITE_SUPABASE_URL,VITE_SUPABASE_ANON_KEY"
 
 [[redirects]]
   from = "/*"
